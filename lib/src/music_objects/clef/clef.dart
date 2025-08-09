@@ -11,7 +11,6 @@ import 'package:simple_sheet_music/src/sheet_music_layout.dart';
 
 /// Represents a musical clef symbol.
 class Clef implements MusicalSymbol {
-
   const Clef.treble({
     this.margin = const EdgeInsets.all(10),
     this.color = Colors.black,
@@ -52,14 +51,18 @@ class Clef implements MusicalSymbol {
 
 /// Represents the metrics of a clef symbol.
 class ClefMetrics implements MusicalSymbolMetrics {
-  const ClefMetrics(
+  ClefMetrics(
     this.clef,
     this.paths,
-  );
+  ) {
+    _path = originPath.shift(defaultOffset);
+    _bbox = path.getBounds();
+  }
 
   final GlyphPaths paths;
 
   final Clef clef;
+  late Path _path;
 
   @override
   double get lowerHeight => bbox.bottom;
@@ -83,10 +86,12 @@ class ClefMetrics implements MusicalSymbolMetrics {
       );
 
   /// Gets the path of the clef symbol.
-  Path get path => originPath.shift(defaultOffset);
+  Path get path => _path;
+
+  late Rect _bbox;
 
   /// Gets the bounding box of the clef symbol.
-  Rect get bbox => path.getBounds();
+  Rect get bbox => _bbox;
 
   /// Gets the type of the clef.
   ClefType get clefType => clef.clefType;

@@ -186,7 +186,7 @@ class KeySignature implements MusicalSymbol {
 }
 
 class KeySignatureMetrics implements MusicalSymbolMetrics {
-  const KeySignatureMetrics(
+  KeySignatureMetrics(
     this.keySignature,
     this.context,
     this.metadata,
@@ -199,13 +199,23 @@ class KeySignatureMetrics implements MusicalSymbolMetrics {
   Path? get keySignaturePartPath =>
       hasParts ? paths.parsePath(keySignatureType.pathKey) : null;
 
-  List<KeySignaturePart> get keySignatureParts => hasParts
-      ? keySignaturePositionOffsets
-          .map(
-            (offset) => KeySignaturePart(keySignaturePartPath!.shift(offset)),
-          )
-          .toList()
-      : [];
+  late List<KeySignaturePart> _keySignatureParts;
+  var _keySignaturePartsDefined = false;
+
+  List<KeySignaturePart> get keySignatureParts {
+    if (!_keySignaturePartsDefined) {
+      _keySignaturePartsDefined = true;
+      _keySignatureParts = hasParts
+          ? keySignaturePositionOffsets
+              .map(
+                (offset) =>
+                    KeySignaturePart(keySignaturePartPath!.shift(offset)),
+              )
+              .toList()
+          : [];
+    }
+    return _keySignatureParts;
+  }
 
   ClefType get clefType => context.clefType;
 
@@ -307,11 +317,15 @@ class KeySignatureRenderer implements MusicalSymbolRenderer {
 }
 
 class KeySignaturePart {
-  const KeySignaturePart(this.path);
+  KeySignaturePart(this.path) {
+    _bbox = path.getBounds();
+  }
 
   final Path path;
 
-  Rect get bbox => path.getBounds();
+  late Rect _bbox;
+  Rect get bbox => _bbox;
+
   double get lowerHeight => bbox.bottom;
 
   double get upperHeight => -bbox.top;
